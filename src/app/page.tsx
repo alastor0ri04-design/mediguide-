@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { medicines } from "./data/medicines";
 
 export default function Home() {
@@ -30,26 +31,28 @@ export default function Home() {
     <main className="min-h-screen bg-slate-50 text-slate-900">
 
       {/* Navigation */}
-      <nav className="flex items-center justify-between border-b bg-white px-6 py-5 md:px-16">
-        <h1 className="text-2xl font-bold text-teal-700">
+      <nav className="flex flex-wrap items-center justify-between gap-4 border-b bg-white px-6 py-5 md:px-16">
+        <Link href="/" className="text-2xl font-bold text-teal-700">
           MediGuide<span className="text-slate-800">.</span>
-        </h1>
+        </Link>
 
-        <div className="hidden gap-8 text-sm font-medium md:flex">
-          <a href="/medicines" className="hover:text-teal-700">
-            Medicines
-          </a>
+        <div className="flex flex-wrap items-center gap-4 text-sm font-medium md:gap-7">
+          <Link href="/medicines" className="hover:text-teal-700">
+            All Medicines
+          </Link>
+
+          <Link href="/compare" className="hover:text-teal-700">
+            Compare Medicines
+          </Link>
+
           <a href="#identify" className="hover:text-teal-700">
             Identify Medicine
           </a>
+
           <a href="#about" className="hover:text-teal-700">
             About
           </a>
         </div>
-
-        <button className="rounded-full bg-teal-700 px-5 py-2 text-sm text-white">
-          Sign In
-        </button>
       </nav>
 
       {/* Hero Section */}
@@ -73,7 +76,6 @@ export default function Home() {
 
         {/* Medicine Search */}
         <div className="mx-auto mt-10 max-w-2xl">
-
           <div className="flex flex-col gap-3 rounded-2xl bg-white p-3 shadow-lg sm:flex-row">
 
             <input
@@ -100,7 +102,6 @@ export default function Home() {
             >
               Search
             </button>
-
           </div>
 
           {/* Search Results */}
@@ -132,10 +133,8 @@ export default function Home() {
                   No matching medicines found.
                 </p>
               )}
-
             </div>
           )}
-
         </div>
 
         <p className="mt-4 text-sm text-slate-500">
@@ -163,11 +162,21 @@ export default function Home() {
 
         <div className="mx-auto mt-12 grid max-w-6xl gap-6 md:grid-cols-3">
 
-          <Feature
-            icon="🔎"
-            title="Medicine Search"
-            description="Explore medicine names, ingredients, uses and important safety information."
-          />
+          <Link href="/medicines">
+            <Feature
+              icon="🔎"
+              title="All Medicines"
+              description="Browse all 50 medicine entries and explore their information."
+            />
+          </Link>
+
+          <Link href="/compare">
+            <Feature
+              icon="⚖️"
+              title="Compare Medicines"
+              description="Compare two medicines side by side, including uses and precautions."
+            />
+          </Link>
 
           <Feature
             icon="📷"
@@ -179,12 +188,6 @@ export default function Home() {
             icon="📋"
             title="Prescription Reader"
             description="Explore prescription text with OCR and review unclear information carefully."
-          />
-
-          <Feature
-            icon="⚖️"
-            title="Compare Medicines"
-            description="Compare ingredients, strengths, formulations and available information."
           />
 
           <Feature
@@ -261,7 +264,7 @@ function Feature({
   description: string;
 }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+    <div className="h-full rounded-2xl border border-slate-200 bg-white p-7 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
 
       <div className="text-4xl">
         {icon}
