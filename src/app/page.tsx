@@ -1,69 +1,280 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { medicines } from "./data/medicines";
 
 export default function Home() {
+  const [searchTerm, setSearchTerm] = useState("");
+  const router = useRouter();
+
+  const filteredMedicines = medicines.filter((medicine) => {
+    const search = searchTerm.trim().toLowerCase();
+
+    if (!search) return false;
+
+    return (
+      medicine.name.toLowerCase().includes(search) ||
+      medicine.genericName.toLowerCase().includes(search) ||
+      (medicine.aliases || []).some((alias) =>
+        alias.toLowerCase().includes(search)
+      )
+    );
+  });
+
+  function openMedicine(id: string) {
+    router.push(`/medicines/${id}`);
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    <main className="min-h-screen bg-slate-50 text-slate-900">
+
+      {/* Navigation */}
+      <nav className="flex items-center justify-between border-b bg-white px-6 py-5 md:px-16">
+        <h1 className="text-2xl font-bold text-teal-700">
+          MediGuide<span className="text-slate-800">.</span>
+        </h1>
+
+        <div className="hidden gap-8 text-sm font-medium md:flex">
+          <a href="/medicines" className="hover:text-teal-700">
+            Medicines
+          </a>
+          <a href="#identify" className="hover:text-teal-700">
+            Identify Medicine
+          </a>
+          <a href="#about" className="hover:text-teal-700">
+            About
+          </a>
+        </div>
+
+        <button className="rounded-full bg-teal-700 px-5 py-2 text-sm text-white">
+          Sign In
+        </button>
+      </nav>
+
+      {/* Hero Section */}
+      <section className="bg-gradient-to-br from-teal-50 to-white px-6 py-20 text-center md:px-16 md:py-28">
+
+        <p className="mb-5 inline-block rounded-full bg-teal-100 px-4 py-2 text-sm font-medium text-teal-800">
+          Your medicine information companion
+        </p>
+
+        <h2 className="mx-auto max-w-4xl text-4xl font-bold leading-tight md:text-6xl">
+          Understand your medicines.
+          <span className="text-teal-700">
+            {" "}Make informed choices.
+          </span>
+        </h2>
+
+        <p className="mx-auto mt-6 max-w-2xl text-slate-600 md:text-lg">
+          Explore medicine information, understand ingredients and learn
+          about medicine safety in simple language.
+        </p>
+
+        {/* Medicine Search */}
+        <div className="mx-auto mt-10 max-w-2xl">
+
+          <div className="flex flex-col gap-3 rounded-2xl bg-white p-3 shadow-lg sm:flex-row">
+
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(event) => setSearchTerm(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && filteredMedicines.length === 1) {
+                  openMedicine(filteredMedicines[0].id);
+                }
+              }}
+              placeholder="Search medicine, brand or ingredient..."
+              className="min-w-0 flex-1 rounded-xl border border-slate-200 px-4 py-4 outline-none focus:border-teal-600"
+            />
+
+            <button
+              onClick={() => {
+                if (filteredMedicines.length === 1) {
+                  openMedicine(filteredMedicines[0].id);
+                }
+              }}
+              disabled={filteredMedicines.length !== 1}
+              className="rounded-xl bg-teal-700 px-8 py-4 font-semibold text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+              Search
+            </button>
+
+          </div>
+
+          {/* Search Results */}
+          {searchTerm.trim() !== "" && (
+            <div className="mt-3 max-h-72 overflow-y-auto rounded-xl border border-slate-100 bg-white p-2 text-left shadow-lg">
+
+              {filteredMedicines.length > 0 ? (
+                filteredMedicines.map((medicine) => (
+                  <button
+                    key={medicine.id}
+                    onClick={() => openMedicine(medicine.id)}
+                    className="block w-full rounded-lg px-4 py-3 text-left hover:bg-teal-50"
+                  >
+                    <span className="font-semibold text-teal-700">
+                      {medicine.name}
+                    </span>
+
+                    <span className="block text-sm text-slate-500">
+                      {medicine.category}
+                    </span>
+
+                    <span className="mt-1 block text-xs text-slate-400">
+                      View medicine information →
+                    </span>
+                  </button>
+                ))
+              ) : (
+                <p className="p-3 text-slate-500">
+                  No matching medicines found.
+                </p>
+              )}
+
+            </div>
+          )}
+
+        </div>
+
+        <p className="mt-4 text-sm text-slate-500">
+          Search by medicine name, brand or generic ingredient
+        </p>
+
+      </section>
+
+      {/* Features */}
+      <section id="medicines" className="px-6 py-20 md:px-16">
+
+        <div className="text-center">
+          <p className="font-semibold text-teal-700">
+            EXPLORE MEDIGUIDE
+          </p>
+
+          <h2 className="mt-3 text-3xl font-bold md:text-4xl">
+            Everything you need to know
+          </h2>
+
+          <p className="mt-4 text-slate-600">
+            Simple tools to help you understand medicine information.
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        <div className="mx-auto mt-12 grid max-w-6xl gap-6 md:grid-cols-3">
+
+          <Feature
+            icon="🔎"
+            title="Medicine Search"
+            description="Explore medicine names, ingredients, uses and important safety information."
+          />
+
+          <Feature
+            icon="📷"
+            title="Identify Medicine"
+            description="Upload a medicine package photo to find possible matching products."
+          />
+
+          <Feature
+            icon="📋"
+            title="Prescription Reader"
+            description="Explore prescription text with OCR and review unclear information carefully."
+          />
+
+          <Feature
+            icon="⚖️"
+            title="Compare Medicines"
+            description="Compare ingredients, strengths, formulations and available information."
+          />
+
+          <Feature
+            icon="🛡️"
+            title="Safety Information"
+            description="Learn about side effects, warnings and possible medicine interactions."
+          />
+
+          <Feature
+            icon="🌐"
+            title="English & Hindi"
+            description="Understand medicine information in simple English and Hindi."
+          />
+
         </div>
-      </main>
+      </section>
+
+      {/* Identification Banner */}
+      <section id="identify" className="px-6 pb-20 md:px-16">
+
+        <div className="mx-auto max-w-6xl rounded-3xl bg-teal-800 p-10 text-white md:p-16">
+
+          <p className="font-semibold text-teal-200">
+            PHOTO-BASED IDENTIFICATION
+          </p>
+
+          <h2 className="mt-4 text-3xl font-bold md:text-4xl">
+            Have a medicine package?
+          </h2>
+
+          <p className="mt-4 max-w-xl text-teal-50">
+            Our planned identification tool will help you explore possible
+            medicine matches from a clear package photograph.
+          </p>
+
+          <p className="mt-6 text-sm text-teal-200">
+            Identification results will require confirmation. Never rely on
+            a photo alone to decide which medicine to take.
+          </p>
+
+        </div>
+      </section>
+
+      {/* Disclaimer */}
+      <section id="about" className="border-t bg-white px-6 py-10 text-center">
+
+        <h3 className="font-bold">
+          Important Health Notice
+        </h3>
+
+        <p className="mx-auto mt-3 max-w-3xl text-sm text-slate-500">
+          MediGuide is an educational medicine information project.
+          It does not diagnose diseases, prescribe medicines or replace
+          advice from a qualified healthcare professional.
+        </p>
+
+        <p className="mt-8 text-sm text-slate-400">
+          © 2026 MediGuide. Built for learning and awareness.
+        </p>
+
+      </section>
+
+    </main>
+  );
+}
+
+function Feature({
+  icon,
+  title,
+  description,
+}: {
+  icon: string;
+  title: string;
+  description: string;
+}) {
+  return (
+    <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+
+      <div className="text-4xl">
+        {icon}
+      </div>
+
+      <h3 className="mt-5 text-xl font-bold">
+        {title}
+      </h3>
+
+      <p className="mt-3 leading-7 text-slate-600">
+        {description}
+      </p>
+
     </div>
   );
 }
