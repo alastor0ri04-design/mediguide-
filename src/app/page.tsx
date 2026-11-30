@@ -192,11 +192,13 @@ export default function Home() {
             description="Explore prescription text with OCR and review unclear information carefully."
           />
 
-          <Feature
-            icon="🛡️"
-            title="Safety Information"
-            description="Learn about side effects, warnings and possible medicine interactions."
-          />
+         <a href="/safety" className="block">
+  <Feature
+    icon="🛡️"
+    title="Safety Information"
+    description="Learn about side effects, warnings and possible medicine interactions."
+  />
+</a>
 
           <Feature
             icon="🌐"
