@@ -178,11 +178,13 @@ export default function Home() {
             />
           </Link>
 
-          <Feature
-            icon="📷"
-            title="Identify Medicine"
-            description="Upload a medicine package photo to find possible matching products."
-          />
+          <a href="/identify" className="block">
+  <Feature
+    icon="📷"
+    title="Identify Medicine"
+    description="Upload a medicine package photo to find possible matching products."
+  />
+</a>
 
           <Feature
             icon="📋"
